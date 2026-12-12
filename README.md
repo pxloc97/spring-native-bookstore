@@ -10,7 +10,7 @@ Grafana/Tempo/Loki/Mimir observability stack.
 |---|---|---|---|
 | `config-service` | 8888 | Spring Cloud Config Server | Serves `config/`; native profile |
 | `edge-service` | 9000 | Spring Cloud Gateway + Redis session | OAuth2 client (browser) **and** OAuth2 resource server (Bearer); circuit breakers, rate-limit, TokenRelay |
-| `catalog-service` | 9001 | Spring MVC + Data JDBC + Flyway | DB `5432/polardb_catalog`; outbox publisher |
+| `catalog-service` | 9001 | Spring MVC + Data JDBC + Flyway | MySQL `3307/polardb_catalog`; outbox publisher |
 | `order-service` | 9002 | WebFlux + R2DBC + Flyway + jOOQ | DB `5433/polardb_order`; outbox publisher |
 | `inventory-service` | 9004 | WebFlux + R2DBC + Flyway + jOOQ | DB `5434/polardb_inventory`; saga consumer + idempotency (Redis + DB) |
 | `dispatcher-service` | 9003 | Spring Cloud Stream (Kafka) | Pure event consumer/producer |
@@ -84,15 +84,19 @@ There is **no monorepo Gradle root**; each service has its own `./gradlew`.
 Bring infra up first, then config-service, then the rest of the services:
 
 ```bash
-make infra-up           # Postgres x3, Kafka, Kafka-Connect, Redis, ES, Keycloak, observability
-make services-up        # config + edge + catalog + order + inventory + dispatcher + search
+make infra-up           # MySQL, PostgreSQL, Kafka, Redis, Elasticsearch, Keycloak, observability
+make services-up        # Start the application services with the configured image tag
 ```
 
-Or one-shot everything (infra + services + frontend):
+To build the current checkout and start the full stack:
 
 ```bash
 make compose-up
 ```
+
+Open [Polar Bookshop](http://localhost:9000) through Edge Gateway. The Vue
+storefront uses the same origin for the catalog, Keycloak login, and orders.
+See [frontend/README.md](frontend/README.md) for frontend build commands.
 
 Smoke test through the edge gateway:
 
@@ -240,7 +244,8 @@ Infra (Docker Compose under `polar-deployment/docker/docker-compose.yml`):
 
 - Kafka: `9092` (host) / `19092` (in-network advertised)
 - Kafka Connect REST: `8083`
-- Postgres: catalog `5432`, order `5433`, inventory `5434`
+- MySQL: catalog `127.0.0.1:3307`
+- PostgreSQL: order `5433`, inventory `5434`, Keycloak `5435`
 - Redis: `6379`
 - Elasticsearch: `9200`
 - Keycloak: `8080`

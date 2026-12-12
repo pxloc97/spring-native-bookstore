@@ -1,11 +1,9 @@
 services:
   polar-ui:
-    image: ghcr.io/polarbookshop/polar-ui:v1
+    build: ../../frontend
     container_name: polar-ui
     ports:
       - 9010:9004
-    environment:
-      - PORT=9004
     labels:
       service_name: polar-ui
     networks:

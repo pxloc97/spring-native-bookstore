@@ -55,6 +55,36 @@ class SecurityConfigTests {
     }
 
     @Test
+    void browserCanUseCsrfTokenForLogout() {
+        when(reactiveClientRegistrationRepository.findByRegistrationId("test"))
+                .thenReturn(Mono.just(testClientRegistration()));
+        var csrf =
+                webTestClient
+                        .get()
+                        .uri("/csrf")
+                        .exchange()
+                        .expectStatus()
+                        .isOk()
+                        .expectCookie()
+                        .exists("XSRF-TOKEN")
+                        .expectBody(BrowserToken.class)
+                        .returnResult();
+
+        var token = java.util.Objects.requireNonNull(csrf.getResponseBody());
+        webTestClient
+                .mutateWith(SecurityMockServerConfigurers.mockOidcLogin())
+                .post()
+                .uri("/logout")
+                .cookie("XSRF-TOKEN", csrf.getResponseCookies().getFirst("XSRF-TOKEN").getValue())
+                .header(token.headerName(), token.token())
+                .exchange()
+                .expectStatus()
+                .is3xxRedirection();
+    }
+
+    private record BrowserToken(String headerName, String token) {}
+
+    @Test
     void whenBrowserRequestThenSecurityHeadersAreWritten() {
         webTestClient
                 .get()

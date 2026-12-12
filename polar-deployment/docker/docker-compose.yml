@@ -4,8 +4,9 @@ services:
       - grafana-alloy
       - tempo
       - polar-kafka
-    image: "pxloc97/config-service:0.0.1-SNAPSHOT"
+    image: "pxloc97/config-service:${BOOKSTORE_IMAGE_TAG:-0.0.1-SNAPSHOT}"
     container_name: "config-service"
+    mem_limit: 768m
     ports:
       - 8888:8888
       - 9888:9888
@@ -43,12 +44,14 @@ services:
       "--enforce-gtid-consistency=ON"
     ]
     ports:
-      - 3306:3306
+      - "127.0.0.1:3307:3306"
     environment:
       - MYSQL_ROOT_PASSWORD=password
       - MYSQL_USER=user
       - MYSQL_PASSWORD=password
       - MYSQL_DATABASE=polardb_catalog
+    volumes:
+      - ./mysql/catalog-cdc.sql:/docker-entrypoint-initdb.d/catalog-cdc.sql:ro
     networks:
       - polar-network
 
@@ -205,6 +208,7 @@ services:
       - KC_BOOTSTRAP_ADMIN_USERNAME=user
       - KC_BOOTSTRAP_ADMIN_PASSWORD=password
       - KC_HOSTNAME_STRICT=false
+      - KC_HOSTNAME=http://localhost:8080
       - KC_DB=postgres
       - KC_DB_URL=jdbc:postgresql://polar-postgres-keycloak:5432/keycloakdb
       - KC_DB_USERNAME=keycloak

@@ -28,11 +28,11 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
-import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.authentication.HttpStatusServerEntryPoint;
 import org.springframework.security.web.server.authentication.logout.ServerLogoutSuccessHandler;
 import org.springframework.security.web.server.csrf.CookieServerCsrfTokenRepository;
+import org.springframework.security.web.server.csrf.CsrfToken;
 import org.springframework.security.web.server.header.ReferrerPolicyServerHttpHeadersWriter;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
@@ -78,7 +78,9 @@ public class SecurityConfig {
 
             for (GrantedAuthority authority : authorities) {
                 if (authority instanceof OidcUserAuthority oidcAuthority) {
-                    List<String> roles = oidcAuthority.getUserInfo().getClaimAsStringList("roles");
+                    var userInfo = oidcAuthority.getUserInfo();
+                    List<String> roles =
+                            userInfo == null ? null : userInfo.getClaimAsStringList("roles");
                     if (roles == null || roles.isEmpty()) {
                         roles = oidcAuthority.getIdToken().getClaimAsStringList("roles");
                     }
@@ -211,7 +213,14 @@ public class SecurityConfig {
                         exchange ->
                                 exchange.pathMatchers("/actuator/**")
                                         .hasRole("ADMIN")
-                                        .pathMatchers("/", "/*.css", "/*.js", "/favicon.ico")
+                                        .pathMatchers(
+                                                "/",
+                                                "/*.css",
+                                                "/*.js",
+                                                "/favicon.ico",
+                                                "/assets/**")
+                                        .permitAll()
+                                        .pathMatchers(HttpMethod.GET, "/csrf")
                                         .permitAll()
                                         .pathMatchers(HttpMethod.GET, "/books/**")
                                         .permitAll()
