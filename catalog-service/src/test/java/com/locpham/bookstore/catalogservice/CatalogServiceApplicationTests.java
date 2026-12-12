@@ -59,4 +59,11 @@ class CatalogServiceApplicationTests {
 
     @Test
     void contextLoads() {}
+
+    @Test
+    void kubernetesProbesArePublic() {
+        for (String probe : java.util.List.of("liveness", "readiness")) {
+            webTestClient.get().uri("/actuator/health/" + probe).exchange().expectStatus().isOk();
+        }
+    }
 }

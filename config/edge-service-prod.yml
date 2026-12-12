@@ -57,7 +57,7 @@ spring:
             - id: spa-route
               uri: ${SPA_URL:http://polar-ui:9004}
               predicates:
-                - Path=/,/*.css,/*.js,/favicon.ico
+                - Path=/,/*.css,/*.js,/favicon.ico,/assets/**
             - id: catalog-route
               uri: ${CATALOG_SERVICE_URL:http://catalog-service:9001}
               predicates:

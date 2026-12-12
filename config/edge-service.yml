@@ -57,9 +57,9 @@ spring:
                 key-resolver: "#{@userKeyResolver}"
           routes:
             - id: spa-route
-              uri: ${SPA_URL:http://localhost:9004}
+              uri: ${SPA_URL:http://localhost:9010}
               predicates:
-                - Path=/,/*.css,/*.js,/favicon.ico
+                - Path=/,/*.css,/*.js,/favicon.ico,/assets/**
             - id: catalog-route
               uri: ${CATALOG_SERVICE_URL:http://localhost:9001}
               predicates:
