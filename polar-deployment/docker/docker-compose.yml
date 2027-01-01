@@ -142,7 +142,7 @@ services:
       - polar-network
 
   polar-kafka-connect:
-    image: debezium/connect:2.7.3.Final
+    image: quay.io/debezium/connect:3.3.2.Final
     hostname: polar-kafka-connect
     container_name: polar-kafka-connect
     depends_on:

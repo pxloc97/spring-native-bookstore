@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -46,6 +47,15 @@ class OrderEventConsumerTest {
     @Autowired private JooqReservationRepositoryImpl reservationRepository;
     @Autowired private DSLContext dsl;
     @Autowired private OrderEventConsumer orderEventConsumer;
+
+    @Test
+    void registersOrderEventListeners(@Autowired KafkaListenerEndpointRegistry registry) {
+        assertThat(registry.getListenerContainers())
+                .flatExtracting(
+                        container ->
+                                java.util.List.of(container.getContainerProperties().getTopics()))
+                .contains("order-created-events", "order-cancelled-events");
+    }
 
     @MockitoBean private ReactiveJwtDecoder jwtDecoder;
 
