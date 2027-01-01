@@ -5,9 +5,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.TopicBuilder;
+import org.springframework.kafka.support.converter.ByteArrayJacksonJsonMessageConverter;
 
 @Configuration
 public class MessagingConfig {
+
+    @Bean
+    ByteArrayJacksonJsonMessageConverter kafkaMessageConverter() {
+        return new ByteArrayJacksonJsonMessageConverter();
+    }
 
     @Bean
     public NewTopic orderCreatedEventsTopic(
